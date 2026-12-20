@@ -4,42 +4,56 @@
   </header>
 
   <section class="calendar-card" aria-label="Calendario mensual">
-    <header class="calendar-header">
-      <button mat-icon-button type="button" aria-label="Mes anterior" (click)="changeMonth(-1)">
-        <mat-icon>chevron_left</mat-icon>
-      </button>
-      <h2>{{ monthLabel }}</h2>
-      <button mat-icon-button type="button" aria-label="Mes siguiente" (click)="changeMonth(1)">
-        <mat-icon>chevron_right</mat-icon>
-      </button>
-    </header>
+    <div class="calendar-layout">
+      <div class="calendar-main">
+        <header class="calendar-header">
+          <button mat-icon-button type="button" aria-label="Mes anterior" (click)="changeMonth(-1)">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <h2>{{ monthLabel }}</h2>
+          <button mat-icon-button type="button" aria-label="Mes siguiente" (click)="changeMonth(1)">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </header>
 
-    <div class="weekdays" aria-hidden="true">
-      @for (label of weekLabels; track label) {
-        <span>{{ label }}</span>
-      }
-    </div>
-
-    <div class="calendar-grid">
-      @for (day of days; track day.key) {
-        <button
-          type="button"
-          class="day"
-          [class.outside]="!day.inMonth"
-          [class.today]="isToday(day.key)"
-          [class.selected]="selectedKey === day.key"
-          [attr.aria-label]="day.key"
-          (click)="selectDay(day)"
-        >
-          <span>{{ day.date.getDate() }}</span>
-          @if (day.runs.length) {
-            <span class="markers" [class.two]="morningAfternoonCount(day) > 1">
-              @if (morningAfternoonCount(day) >= 1) { <i></i> }
-              @if (morningAfternoonCount(day) > 1) { <i></i> }
-            </span>
+        <div class="weekdays" aria-hidden="true">
+          @for (label of weekLabels; track label) {
+            <span>{{ label }}</span>
           }
-        </button>
-      }
+        </div>
+
+        <div class="calendar-grid">
+          @for (day of days; track day.key) {
+            <button
+              type="button"
+              class="day"
+              [class.outside]="!day.inMonth"
+              [class.today]="isToday(day.key)"
+              [class.selected]="selectedKey === day.key"
+              [attr.aria-label]="day.key"
+              (click)="selectDay(day)"
+            >
+              <span>{{ day.date.getDate() }}</span>
+              @if (day.runs.length) {
+                <span class="markers">
+                  @for (route of routesForDay(day); track route) {
+                    <i [style.background]="routeColor(route)"></i>
+                  }
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <aside class="route-legend" aria-label="Leyenda de recorridos">
+        @for (route of routeLegend; track route.value) {
+          <span>
+            <i [style.background]="routeColor(route.value)"></i>
+            {{ route.label }}
+          </span>
+        }
+      </aside>
     </div>
   </section>
 
@@ -56,6 +70,15 @@
       <p>No hay carreras en esta fecha.</p>
       <button mat-stroked-button type="button" (click)="registerSelectedDate()">Registrar carrera</button>
     }
+  </section>
+
+  <section class="month-summary" aria-label="Resumen del mes">
+    <h2>Resumen del mes · {{ monthLabel }}</h2>
+    <div>
+      <p><strong>{{ monthRuns.length }}</strong><span>Carreras</span></p>
+      <p><strong>{{ formatDuration(monthTimeSeconds) }}</strong><span>Tiempo</span></p>
+      <p><strong>{{ monthDistance.toFixed(1) }} km</strong><span>Distancia</span></p>
+    </div>
   </section>
 
   <a class="primary-register" mat-flat-button color="primary" routerLink="/nueva">

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { CarreraService } from '../carrera.service';
 import { Run } from '../carrera.model';
+import { ROUTE_LABELS } from '../carrera.catalog';
 
 @Component({
   selector: 'app-historial',
@@ -16,11 +17,7 @@ export class Historial {
   loading = true;
   error = '';
 
-  readonly routeLabels: Record<Run['route'], string> = {
-    LONG: 'Largo',
-    SHORT: 'Corto',
-    OUTER_LAGOON: 'Laguna exterior',
-  };
+  readonly routeLabels = ROUTE_LABELS;
 
   constructor() {
     this.carreraService.getAll(0, 20).subscribe({

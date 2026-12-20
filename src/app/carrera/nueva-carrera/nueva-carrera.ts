@@ -7,6 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { CarreraService } from '../carrera.service';
 import { CreateRunRequest, Route, TimeOfDay } from '../carrera.model';
+import { ROUTE_OPTIONS } from '../carrera.catalog';
 
 @Component({
   selector: 'app-nueva-carrera',
@@ -24,11 +25,7 @@ export class NuevaCarrera {
   private readonly carreraService = inject(CarreraService);
   private readonly route = inject(ActivatedRoute);
 
-  readonly routes: { value: Route; label: string }[] = [
-    { value: 'LONG', label: 'Largo' },
-    { value: 'SHORT', label: 'Corto' },
-    { value: 'OUTER_LAGOON', label: 'Laguna exterior' },
-  ];
+  readonly routes = ROUTE_OPTIONS;
 
   readonly form = new FormGroup({
     route: new FormControl<Route | null>(null, Validators.required),

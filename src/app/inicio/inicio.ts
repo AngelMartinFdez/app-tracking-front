@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CarreraService } from '../carrera/carrera.service';
 import { Run } from '../carrera/carrera.model';
 import { PerfilService } from '../perfil/perfil.service';
+import { ROUTE_COLORS, ROUTE_LABELS, ROUTE_OPTIONS } from '../carrera/carrera.catalog';
 
 interface CalendarDay {
   date: Date;
@@ -33,6 +34,7 @@ export class Inicio {
   loading = true;
 
   readonly weekLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  readonly routeLegend = ROUTE_OPTIONS;
 
   constructor() {
     this.greeting = this.timeGreeting();
@@ -66,6 +68,19 @@ export class Inicio {
     return this.selectedRuns.length > 0;
   }
 
+  get monthRuns(): Run[] {
+    const prefix = `${this.month.getFullYear()}-${`${this.month.getMonth() + 1}`.padStart(2, '0')}`;
+    return this.runs.filter((run) => run.date.startsWith(prefix));
+  }
+
+  get monthDistance(): number {
+    return this.monthRuns.reduce((total, run) => total + run.distanceKm, 0);
+  }
+
+  get monthTimeSeconds(): number {
+    return this.monthRuns.reduce((total, run) => total + run.timeSeconds, 0);
+  }
+
   changeMonth(delta: number): void {
     this.month = new Date(
       this.month.getFullYear(),
@@ -86,11 +101,15 @@ export class Inicio {
   }
 
   routeLabel(route: Run['route']): string {
-    return {
-      LONG: 'Largo',
-      SHORT: 'Corto',
-      OUTER_LAGOON: 'Laguna exterior',
-    }[route];
+    return ROUTE_LABELS[route];
+  }
+
+  routeColor(route: Run['route']): string {
+    return ROUTE_COLORS[route];
+  }
+
+  routesForDay(day: CalendarDay): Run['route'][] {
+    return [...new Set(day.runs.map((run) => run.route))];
   }
 
   formatTime(seconds: number): string {
@@ -106,12 +125,14 @@ export class Inicio {
     return `${minutes}:${seconds.toString().padStart(2, '0')} min/km`;
   }
 
-  morningAfternoonCount(day: CalendarDay): number {
-    return new Set(day.runs.map((run) => run.timeOfDay)).size;
-  }
-
   isToday(key: string): boolean {
     return key === this.dateKey(new Date());
+  }
+
+  formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return hours ? `${hours} h ${minutes} min` : `${minutes} min`;
   }
 
   private buildCalendar(): void {
