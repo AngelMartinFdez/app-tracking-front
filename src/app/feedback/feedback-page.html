@@ -1,0 +1,86 @@
+<section class="feedback-page">
+  <header>
+    <a mat-button routerLink="/inicio">← Inicio</a>
+    <h1>Ayuda y comentarios</h1>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="feedback-form">
+    <mat-button-toggle-group formControlName="tipo" aria-label="Tipo de feedback">
+      <mat-button-toggle value="SUGERENCIA">Sugerencia</mat-button-toggle>
+      <mat-button-toggle value="BUG">Bug</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <input matInput maxlength="100" formControlName="titulo" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <textarea
+        matInput
+        rows="5"
+        maxlength="2000"
+        formControlName="descripcion"
+        [placeholder]="form.controls.tipo.value === 'BUG'
+          ? '¿Qué hacías? ¿Qué esperabas? ¿Qué pasó?'
+          : 'Cuéntanos tu idea'"
+      ></textarea>
+    </mat-form-field>
+
+    <div class="context">
+      <strong>Contexto que se enviará</strong>
+      <span>Versión {{ versionApp }} · Pantalla {{ pantalla }}</span>
+      <span>{{ dispositivo }}</span>
+    </div>
+
+    <button mat-flat-button color="primary" type="submit" [disabled]="sending">
+      {{ sending ? 'Enviando...' : 'Enviar' }}
+    </button>
+  </form>
+
+  @if (message) { <p class="status">{{ message }}</p> }
+  @if (pendingDrafts.length) { <p class="pending">{{ pendingDrafts.length }} borrador(es) pendiente(s) de envío.</p> }
+  @if (error) { <p class="error">{{ error }}</p> }
+
+  <section class="feedback-list">
+    <h2>Comentarios enviados</h2>
+    <div class="filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select [formControl]="filterTipo" (selectionChange)="load()">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="SUGERENCIA">Sugerencia</mat-option>
+          <mat-option value="BUG">Bug</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select [formControl]="filterEstado" (selectionChange)="load()">
+          <mat-option value="">Todos</mat-option>
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @for (item of items; track item.id) {
+      <article>
+        <div>
+          <strong>{{ item.titulo }}</strong>
+          <span>{{ item.tipo }} · {{ item.creadoEn | date:'short' }}</span>
+        </div>
+        <p>{{ item.descripcion }}</p>
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-select [value]="item.estado" (selectionChange)="updateEstado(item, $event.value)">
+            @for (estado of estados; track estado) {
+              <mat-option [value]="estado">{{ estado }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </article>
+    }
+  </section>
+</section>

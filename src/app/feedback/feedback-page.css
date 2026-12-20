@@ -1,0 +1,16 @@
+.feedback-page { max-width: 430px; margin: 0 auto; padding: 16px 16px 96px; }
+header { display: grid; gap: 4px; }
+header h1 { margin: 4px 0 16px; font-size: 24px; }
+.feedback-form { display: grid; gap: 10px; }
+mat-button-toggle-group { width: 100%; }
+mat-button-toggle { width: 50%; }
+.context { display: grid; gap: 3px; color: #666; font-size: 12px; overflow-wrap: anywhere; }
+.status { color: #137333; }
+.pending { color: #b26a00; }
+.error { color: #b3261e; }
+.feedback-list { margin-top: 28px; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+article { display: grid; gap: 6px; border-bottom: 1px solid #ddd; padding: 12px 0; }
+article > div { display: grid; }
+article > div span { color: #777; font-size: 12px; }
+article p { margin: 0; white-space: pre-wrap; }
