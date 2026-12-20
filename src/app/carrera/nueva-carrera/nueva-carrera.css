@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 20px 16px 96px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+
+.run-form {
+  display: grid;
+  gap: 8px;
+}
+
+.time-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.success {
+  color: #137333;
+}
+
+.error {
+  color: #b3261e;
+}

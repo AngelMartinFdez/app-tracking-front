@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: #f7f7f7;
+}
+
+.app-content {
+  min-height: calc(100dvh - 64px);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-top: 1px solid #ddd;
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
+}
+
+.bottom-nav a {
+  display: grid;
+  place-items: center;
+  color: #555;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.bottom-nav a.active {
+  color: #6750a4;
+  background: #f3efff;
+}
