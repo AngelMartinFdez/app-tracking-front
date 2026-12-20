@@ -36,8 +36,8 @@
               <span>{{ day.date.getDate() }}</span>
               @if (day.runs.length) {
                 <span class="markers">
-                  @for (route of routesForDay(day); track route) {
-                    <i [style.background]="routeColor(route)"></i>
+                  @for (tipo of circuitTypesForDay(day); track tipo) {
+                    <i [style.background]="circuitColor(tipo)" [title]="tipo"></i>
                   }
                 </span>
               }
@@ -47,10 +47,10 @@
       </div>
 
       <aside class="route-legend" aria-label="Leyenda de recorridos">
-        @for (route of routeLegend; track route.value) {
+        @for (item of circuitLegend; track item.tipo) {
           <span>
-            <i [style.background]="routeColor(route.value)"></i>
-            {{ route.label }}
+            <i [style.background]="item.color"></i>
+            {{ item.label }}
           </span>
         }
       </aside>
@@ -62,8 +62,9 @@
       <h2>{{ selectedKey }}</h2>
       @for (run of selectedRuns; track run.id) {
         <article class="run">
-          <strong>{{ routeLabel(run.route) }}</strong>
-          <span>{{ formatTime(run.timeSeconds) }} · {{ run.distanceKm }} km · {{ pace(run) }}</span>
+        <strong>{{ run.circuito.nombre }}</strong>
+        @if (run.circuito.tipo === 'POPULAR') { <span class="popular-mark">Popular</span> }
+        <span>{{ formatTime(run.tiempoSegundos) }} · {{ run.distanciaKm }} km · {{ pace(run) }}</span>
         </article>
       }
     } @else {

@@ -2,11 +2,17 @@
 
 <form [formGroup]="form" (ngSubmit)="submit()" class="run-form">
   <mat-form-field appearance="outline">
-    <mat-label>Recorrido</mat-label>
-    <mat-select formControlName="route">
-      @for (route of routes; track route.value) {
-        <mat-option [value]="route.value">{{ route.label }}</mat-option>
+    <mat-label>Circuito</mat-label>
+    <mat-select
+      formControlName="circuitoId"
+      (selectionChange)="circuitoChanged($event.value)"
+    >
+      @for (circuito of circuitos; track circuito.id) {
+        <mat-option [value]="circuito.id">
+          {{ circuito.nombre }} · {{ circuito.tipo === 'POPULAR' ? 'Popular' : 'Propio' }}
+        </mat-option>
       }
+      <mat-option value="__crear__">+ Crear circuito</mat-option>
     </mat-select>
   </mat-form-field>
 
@@ -34,14 +40,9 @@
   <mat-form-field appearance="outline">
     <mat-label>Momento del día</mat-label>
     <mat-select formControlName="timeOfDay">
-      <mat-option value="MORNING">Mañana</mat-option>
-      <mat-option value="AFTERNOON">Tarde</mat-option>
+      <mat-option value="MANANA">Mañana</mat-option>
+      <mat-option value="TARDE">Tarde</mat-option>
     </mat-select>
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
-    <mat-label>Edad</mat-label>
-    <input matInput type="number" min="1" max="120" formControlName="age" />
   </mat-form-field>
 
   <button mat-flat-button color="primary" type="submit" [disabled]="saving">

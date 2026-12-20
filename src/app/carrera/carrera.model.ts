@@ -1,30 +1,36 @@
-export type Route = 'LONG' | 'SHORT' | 'OUTER_LAGOON';
-export type TimeOfDay = 'MORNING' | 'AFTERNOON';
+export type TipoCircuito = 'POPULAR' | 'PROPIO';
+export type MomentoDelDia = 'MANANA' | 'TARDE';
 
-export interface Run {
+export interface CircuitoResumen {
   id: number;
-  route: Route;
-  date: string;
-  timeSeconds: number;
-  distanceKm: number;
-  timeOfDay: TimeOfDay;
-  age: number;
+  nombre: string;
+  tipo: TipoCircuito;
 }
 
-export interface CreateRunRequest {
-  route: Route;
-  date: string;
-  timeSeconds: number;
-  distanceKm: number;
-  timeOfDay: TimeOfDay;
-  age: number;
+export interface Circuito extends CircuitoResumen {
+  distanciaKm: number | null;
 }
 
-export interface RunsPage {
-  content: Run[];
-  page: number;
-  offset: number;
-  limit: number;
-  totalElements: number;
-  totalPages: number;
+export interface CrearCircuitoRequest {
+  nombre: string;
+  tipo: TipoCircuito;
+  distanciaKm?: number | null;
+}
+
+export interface Carrera {
+  id: number;
+  circuito: CircuitoResumen;
+  fecha: string;
+  tiempoSegundos: number;
+  distanciaKm: number;
+  momentoDelDia: MomentoDelDia;
+  edad: number;
+}
+
+export interface CrearCarreraRequest {
+  circuitoId: number;
+  fecha: string;
+  tiempoSegundos: number;
+  distanciaKm?: number;
+  momentoDelDia: MomentoDelDia;
 }

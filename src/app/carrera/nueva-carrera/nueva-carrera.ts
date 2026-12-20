@@ -1,19 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { CarreraService } from '../carrera.service';
-import { CreateRunRequest, Route, TimeOfDay } from '../carrera.model';
-import { ROUTE_OPTIONS } from '../carrera.catalog';
+import { CrearCarreraRequest, MomentoDelDia } from '../carrera.model';
+import { Circuito } from '../../circuito/circuito.model';
+import { CircuitoService } from '../../circuito/circuito.service';
+import { CircuitoRapidoDialog } from '../../circuito/circuito-rapido-dialog';
 
 @Component({
   selector: 'app-nueva-carrera',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -23,43 +27,62 @@ import { ROUTE_OPTIONS } from '../carrera.catalog';
 })
 export class NuevaCarrera {
   private readonly carreraService = inject(CarreraService);
+  private readonly circuitoService = inject(CircuitoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly dialog = inject(MatDialog);
 
-  readonly routes = ROUTE_OPTIONS;
-
-  readonly form = new FormGroup({
-    route: new FormControl<Route | null>(null, Validators.required),
-    date: new FormControl(this.today(), Validators.required),
-    minutes: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(0),
-    ]),
-    seconds: new FormControl<number | null>(0, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(59),
-    ]),
-    distanceKm: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(0.01),
-    ]),
-    timeOfDay: new FormControl<TimeOfDay>(this.defaultTimeOfDay(), Validators.required),
-    age: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(1),
-      Validators.max(120),
-    ]),
-  });
-
+  circuitos: Circuito[] = [];
   saving = false;
   message = '';
   error = '';
 
+  readonly form = new FormGroup({
+    circuitoId: new FormControl<number | string | null>(null, Validators.required),
+    date: new FormControl(this.today(), Validators.required),
+    minutes: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    seconds: new FormControl<number | null>(0, [Validators.required, Validators.min(0), Validators.max(59)]),
+    distanceKm: new FormControl<number | null>(null),
+    timeOfDay: new FormControl<MomentoDelDia>(this.defaultTimeOfDay(), Validators.required),
+  });
+
   constructor() {
     const date = this.route.snapshot.queryParamMap.get('fecha');
-    if (date) {
-      this.form.patchValue({ date });
+    if (date) this.form.patchValue({ date });
+    this.loadCircuitos();
+  }
+
+  loadCircuitos(): void {
+    this.circuitoService.getAll().subscribe({
+      next: (circuitos) => (this.circuitos = circuitos),
+      error: () => (this.error = 'No se pudieron cargar los circuitos.'),
+    });
+  }
+
+  circuitoChanged(value: number | string): void {
+    if (value === '__crear__') {
+      this.form.patchValue({ circuitoId: null });
+      this.openCreateCircuito();
+      return;
     }
+    const circuito = this.circuitos.find((item) => item.id === value);
+    this.distanceRequired(circuito?.distanciaKm == null);
+    this.form.patchValue({
+      distanceKm: circuito?.distanciaKm ?? null,
+    });
+  }
+
+  openCreateCircuito(): void {
+    const dialogRef = this.dialog.open(CircuitoRapidoDialog, {
+      width: 'min(92vw, 430px)',
+    });
+    dialogRef.afterClosed().subscribe((circuito: Circuito | undefined) => {
+      if (!circuito) return;
+      this.circuitos = [...this.circuitos, circuito].sort((a, b) =>
+        a.nombre.localeCompare(b.nombre),
+      );
+      this.form.patchValue({ circuitoId: circuito.id });
+      this.circuitoChanged(circuito.id);
+    });
   }
 
   submit(): void {
@@ -67,35 +90,34 @@ export class NuevaCarrera {
       this.form.markAllAsTouched();
       return;
     }
-
     const value = this.form.getRawValue();
-    const request: CreateRunRequest = {
-      route: value.route!,
-      date: value.date!,
-      timeSeconds: (value.minutes ?? 0) * 60 + (value.seconds ?? 0),
-      distanceKm: value.distanceKm!,
-      timeOfDay: value.timeOfDay!,
-      age: value.age!,
+    const request: CrearCarreraRequest = {
+      circuitoId: Number(value.circuitoId),
+      fecha: value.date!,
+      tiempoSegundos: (value.minutes ?? 0) * 60 + (value.seconds ?? 0),
+      momentoDelDia: value.timeOfDay!,
+      ...(value.distanceKm != null ? { distanciaKm: value.distanceKm } : {}),
     };
-
     this.saving = true;
-    this.message = '';
     this.error = '';
+    this.message = '';
     this.carreraService.create(request).subscribe({
       next: () => {
         this.saving = false;
         this.message = 'Carrera registrada.';
-        this.form.patchValue({
-          minutes: null,
-          seconds: 0,
-          distanceKm: null,
-        });
       },
-      error: () => {
+      error: (httpError) => {
         this.saving = false;
-        this.error = 'No se pudo registrar la carrera. Comprueba los datos y el servidor.';
+        this.error =
+          httpError.error?.detail ?? 'No se pudo registrar la carrera. Comprueba los datos.';
       },
     });
+  }
+
+  private distanceRequired(required: boolean): void {
+    const control = this.form.controls.distanceKm;
+    control.setValidators(required ? [Validators.required, Validators.min(0.01)] : [Validators.min(0.01)]);
+    control.updateValueAndValidity();
   }
 
   private today(): string {
@@ -104,7 +126,7 @@ export class NuevaCarrera {
     return new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10);
   }
 
-  private defaultTimeOfDay(): TimeOfDay {
-    return new Date().getHours() < 12 ? 'MORNING' : 'AFTERNOON';
+  private defaultTimeOfDay(): MomentoDelDia {
+    return new Date().getHours() < 12 ? 'MANANA' : 'TARDE';
   }
 }

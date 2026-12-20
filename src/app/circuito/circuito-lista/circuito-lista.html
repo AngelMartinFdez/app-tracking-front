@@ -1,0 +1,26 @@
+<header class="page-header">
+  <h1>Circuitos</h1>
+  <button mat-flat-button color="primary" type="button" (click)="openCreate()">Añadir</button>
+</header>
+
+@if (loading) {
+  <p>Cargando...</p>
+} @else if (error) {
+  <p class="error">{{ error }}</p>
+} @else if (!circuitos.length) {
+  <p>No hay circuitos.</p>
+} @else {
+  <div class="circuits">
+    @for (circuito of circuitos; track circuito.id) {
+      <mat-card>
+        <mat-card-title>{{ circuito.nombre }}</mat-card-title>
+        <mat-card-content>
+          <span class="badge" [class.popular]="circuito.tipo === 'POPULAR'">
+            {{ circuito.tipo === 'POPULAR' ? 'Popular' : 'Propio' }}
+          </span>
+          <span>{{ circuito.distanciaKm == null ? 'Distancia libre' : circuito.distanciaKm + ' km' }}</span>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}

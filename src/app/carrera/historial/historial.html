@@ -10,10 +10,13 @@
   <div class="runs">
     @for (run of runs; track run.id) {
       <mat-card>
-        <mat-card-title>{{ routeLabels[run.route] }}</mat-card-title>
+        <mat-card-title>
+          {{ run.circuito.nombre }}
+          @if (run.circuito.tipo === 'POPULAR') { <span class="popular-mark">Popular</span> }
+        </mat-card-title>
         <mat-card-content>
-          <p>{{ run.date }} · {{ formatTime(run.timeSeconds) }}</p>
-          <p>{{ run.distanceKm }} km · {{ pace(run) }}</p>
+          <p>{{ run.fecha }} · {{ formatTime(run.tiempoSegundos) }}</p>
+          <p>{{ run.distanciaKm }} km · {{ pace(run) }}</p>
         </mat-card-content>
       </mat-card>
     }

@@ -1,8 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { CarreraService } from '../carrera.service';
-import { Run } from '../carrera.model';
-import { ROUTE_LABELS } from '../carrera.catalog';
+import { Carrera } from '../carrera.model';
 
 @Component({
   selector: 'app-historial',
@@ -13,18 +12,14 @@ import { ROUTE_LABELS } from '../carrera.catalog';
 export class Historial {
   private readonly carreraService = inject(CarreraService);
 
-  runs: Run[] = [];
+  runs: Carrera[] = [];
   loading = true;
   error = '';
 
-  readonly routeLabels = ROUTE_LABELS;
-
   constructor() {
-    this.carreraService.getAll(0, 20).subscribe({
-      next: (page) => {
-        this.runs = [...page.content].sort((a, b) =>
-          b.date.localeCompare(a.date),
-        );
+    this.carreraService.getAll({ orden: 'desc' }).subscribe({
+      next: (runs) => {
+        this.runs = runs;
         this.loading = false;
       },
       error: () => {
@@ -40,9 +35,9 @@ export class Historial {
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   }
 
-  pace(run: Run): string {
-    if (!run.distanceKm) return '-';
-    const paceSeconds = run.timeSeconds / run.distanceKm;
+  pace(run: Carrera): string {
+    if (!run.distanciaKm) return '-';
+    const paceSeconds = run.tiempoSegundos / run.distanciaKm;
     const minutes = Math.floor(paceSeconds / 60);
     const seconds = Math.round(paceSeconds % 60);
     return `${minutes}:${seconds.toString().padStart(2, '0')} min/km`;

@@ -1,5 +1,4 @@
-export interface Profile {
-  name: string;
-  dateOfBirth: string;
-  age: number;
+export interface Perfil {
+  nombre: string;
+  fechaNacimiento: string;
 }
