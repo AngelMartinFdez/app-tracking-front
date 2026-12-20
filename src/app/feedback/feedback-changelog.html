@@ -1,0 +1,26 @@
+<section class="changelog">
+  <header>
+    <a mat-button routerLink="/feedback">← Comentarios</a>
+    <h1>Estado y novedades</h1>
+  </header>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (!items.length) {
+    <p>No hay comentarios publicados.</p>
+  } @else {
+    @for (item of items; track item.id) {
+      <article [class.solved]="isSolved(item)" [class.pending]="!isSolved(item)">
+        <div class="status-dot" aria-hidden="true"></div>
+        <div class="copy">
+          <div class="title-row">
+            <strong>{{ item.titulo }}</strong>
+            <span>{{ item.tipo }}</span>
+          </div>
+          <p>{{ item.descripcion }}</p>
+          <small>{{ item.estado }} · {{ item.creadoEn | date:'mediumDate' }}</small>
+        </div>
+      </article>
+    }
+  }
+</section>

@@ -1,0 +1,13 @@
+.changelog { max-width: 430px; margin: 0 auto; padding: 16px 16px 96px; }
+header { display: grid; }
+h1 { margin: 4px 0 16px; font-size: 24px; }
+.error { color: #b3261e; }
+article { display: grid; grid-template-columns: 12px 1fr; gap: 10px; margin-bottom: 10px; padding: 12px; border-radius: 12px; background: white; box-shadow: 0 1px 6px rgb(0 0 0 / 10%); }
+.status-dot { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; }
+.solved .status-dot { background: #2e7d32; }
+.pending .status-dot { background: #c62828; }
+.copy { min-width: 0; }
+.title-row { display: grid; gap: 2px; }
+.title-row span { color: #777; font-size: 11px; }
+p { margin: 6px 0; white-space: pre-wrap; }
+small { color: #777; }
