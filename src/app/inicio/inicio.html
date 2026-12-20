@@ -1,0 +1,64 @@
+<section class="home">
+  <header class="greeting">
+    <h1>{{ greeting }}{{ name ? ', ' + name : '' }}</h1>
+  </header>
+
+  <section class="calendar-card" aria-label="Calendario mensual">
+    <header class="calendar-header">
+      <button mat-icon-button type="button" aria-label="Mes anterior" (click)="changeMonth(-1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <h2>{{ monthLabel }}</h2>
+      <button mat-icon-button type="button" aria-label="Mes siguiente" (click)="changeMonth(1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </header>
+
+    <div class="weekdays" aria-hidden="true">
+      @for (label of weekLabels; track label) {
+        <span>{{ label }}</span>
+      }
+    </div>
+
+    <div class="calendar-grid">
+      @for (day of days; track day.key) {
+        <button
+          type="button"
+          class="day"
+          [class.outside]="!day.inMonth"
+          [class.today]="isToday(day.key)"
+          [class.selected]="selectedKey === day.key"
+          [attr.aria-label]="day.key"
+          (click)="selectDay(day)"
+        >
+          <span>{{ day.date.getDate() }}</span>
+          @if (day.runs.length) {
+            <span class="markers" [class.two]="morningAfternoonCount(day) > 1">
+              @if (morningAfternoonCount(day) >= 1) { <i></i> }
+              @if (morningAfternoonCount(day) > 1) { <i></i> }
+            </span>
+          }
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="day-detail">
+    @if (selectedDayHasRuns) {
+      <h2>{{ selectedKey }}</h2>
+      @for (run of selectedRuns; track run.id) {
+        <article class="run">
+          <strong>{{ routeLabel(run.route) }}</strong>
+          <span>{{ formatTime(run.timeSeconds) }} · {{ run.distanceKm }} km · {{ pace(run) }}</span>
+        </article>
+      }
+    } @else {
+      <p>No hay carreras en esta fecha.</p>
+      <button mat-stroked-button type="button" (click)="registerSelectedDate()">Registrar carrera</button>
+    }
+  </section>
+
+  <a class="primary-register" mat-flat-button color="primary" routerLink="/nueva">
+    Registrar carrera
+  </a>
+</section>

@@ -21,7 +21,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Nueva carrera');
+    expect(compiled.textContent).toContain('Inicio');
+    expect(compiled.textContent).toContain('Nueva');
     expect(compiled.textContent).toContain('Historial');
   });
 });

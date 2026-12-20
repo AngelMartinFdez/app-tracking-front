@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute } from '@angular/router';
 import { CarreraService } from '../carrera.service';
 import { CreateRunRequest, Route, TimeOfDay } from '../carrera.model';
 
@@ -21,6 +22,7 @@ import { CreateRunRequest, Route, TimeOfDay } from '../carrera.model';
 })
 export class NuevaCarrera {
   private readonly carreraService = inject(CarreraService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly routes: { value: Route; label: string }[] = [
     { value: 'LONG', label: 'Largo' },
@@ -55,6 +57,13 @@ export class NuevaCarrera {
   saving = false;
   message = '';
   error = '';
+
+  constructor() {
+    const date = this.route.snapshot.queryParamMap.get('fecha');
+    if (date) {
+      this.form.patchValue({ date });
+    }
+  }
 
   submit(): void {
     if (this.form.invalid) {

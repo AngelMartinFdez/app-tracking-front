@@ -15,7 +15,7 @@
   right: 0;
   height: 64px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   background: white;
   border-top: 1px solid #ddd;
   box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
