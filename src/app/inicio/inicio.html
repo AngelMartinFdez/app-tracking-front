@@ -36,8 +36,12 @@
               <span>{{ day.date.getDate() }}</span>
               @if (day.runs.length) {
                 <span class="markers">
-                  @for (tipo of circuitTypesForDay(day); track tipo) {
-                    <i [style.background]="circuitColor(tipo)" [title]="tipo"></i>
+                  @for (circuito of circuitsForDay(day); track circuito.id) {
+                    <i
+                      [style.background]="circuitColor(circuito.id)"
+                      [class.popular]="circuito.tipo === 'POPULAR'"
+                      [title]="circuito.nombre"
+                    ></i>
                   }
                 </span>
               }
@@ -46,11 +50,11 @@
         </div>
       </div>
 
-      <aside class="route-legend" aria-label="Leyenda de recorridos">
-        @for (item of circuitLegend; track item.tipo) {
+      <aside class="route-legend" aria-label="Leyenda de circuitos">
+        @for (circuito of circuitos; track circuito.id) {
           <span>
-            <i [style.background]="item.color"></i>
-            {{ item.label }}
+            <i [style.background]="circuitColor(circuito.id)" [class.popular]="circuito.tipo === 'POPULAR'"></i>
+            {{ circuito.nombre }}
           </span>
         }
       </aside>

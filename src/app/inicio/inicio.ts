@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { CarreraService } from '../carrera/carrera.service';
 import { Carrera } from '../carrera/carrera.model';
 import { PerfilService } from '../perfil/perfil.service';
+import { CircuitoService } from '../circuito/circuito.service';
+import { Circuito } from '../circuito/circuito.model';
 
 interface CalendarDay {
   date: Date;
@@ -22,6 +24,7 @@ interface CalendarDay {
 export class Inicio {
   private readonly carreraService = inject(CarreraService);
   private readonly perfilService = inject(PerfilService);
+  private readonly circuitoService = inject(CircuitoService);
   private readonly router = inject(Router);
 
   name = '';
@@ -29,19 +32,21 @@ export class Inicio {
   month = new Date();
   days: CalendarDay[] = [];
   runs: Carrera[] = [];
+  circuitos: Circuito[] = [];
   selectedKey = this.dateKey(new Date());
 
   readonly weekLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  readonly circuitLegend = [
-    { tipo: 'POPULAR', label: 'Popular', color: '#1976d2' },
-    { tipo: 'PROPIO', label: 'Propio', color: '#6750a4' },
-  ];
+  readonly circuitColors = ['#1976d2', '#6750a4', '#ef6c00', '#00897b', '#c62828', '#7cb342'];
 
   constructor() {
     this.greeting = this.timeGreeting();
     this.perfilService.get().subscribe({
       next: (profile) => (this.name = profile.nombre),
       error: () => (this.name = ''),
+    });
+    this.circuitoService.getAll().subscribe({
+      next: (circuitos) => (this.circuitos = circuitos),
+      error: () => (this.circuitos = []),
     });
     this.loadMonth();
   }
@@ -86,12 +91,13 @@ export class Inicio {
     void this.router.navigate(['/nueva'], { queryParams: { fecha: this.selectedKey } });
   }
 
-  circuitTypesForDay(day: CalendarDay): ('POPULAR' | 'PROPIO')[] {
-    return [...new Set(day.runs.map((run) => run.circuito.tipo))];
+  circuitsForDay(day: CalendarDay): { id: number; nombre: string; tipo: 'POPULAR' | 'PROPIO' }[] {
+    return [...new Map(day.runs.map((run) => [run.circuito.id, run.circuito])).values()];
   }
 
-  circuitColor(tipo: 'POPULAR' | 'PROPIO'): string {
-    return tipo === 'POPULAR' ? '#1976d2' : '#6750a4';
+  circuitColor(circuitoId: number): string {
+    const index = this.circuitos.findIndex((circuito) => circuito.id === circuitoId);
+    return this.circuitColors[index >= 0 ? index % this.circuitColors.length : circuitoId % this.circuitColors.length];
   }
 
   formatTime(seconds: number): string {
