@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Perfil } from './perfil.model';
 
@@ -30,6 +30,12 @@ export class PerfilService {
         nombre: saved.name,
         fechaNacimiento: saved.dateOfBirth,
       })),
+      catchError((error) => {
+        if (error.status === 404 || error.status === 405) {
+          return this.put(profile);
+        }
+        return throwError(() => error);
+      }),
     );
   }
 

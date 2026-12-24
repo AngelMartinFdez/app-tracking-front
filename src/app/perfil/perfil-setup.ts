@@ -73,6 +73,8 @@ export class PerfilSetup {
         this.profiles = [...this.profiles, profile];
         this.saving = false;
         this.creating = false;
+        localStorage.setItem('selectedProfile', JSON.stringify(profile));
+        void this.router.navigate(['/inicio']);
         this.changeDetector.markForCheck();
       },
       error: () => {
