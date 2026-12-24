@@ -33,4 +33,5 @@ export interface CrearCarreraRequest {
   tiempoSegundos: number;
   distanciaKm?: number;
   momentoDelDia: MomentoDelDia;
+  edad: number;
 }

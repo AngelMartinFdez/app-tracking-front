@@ -11,6 +11,7 @@ import { CrearCarreraRequest, MomentoDelDia } from '../carrera.model';
 import { Circuito } from '../../circuito/circuito.model';
 import { CircuitoService } from '../../circuito/circuito.service';
 import { CircuitoRapidoDialog } from '../../circuito/circuito-rapido-dialog';
+import { PerfilService } from '../../perfil/perfil.service';
 
 @Component({
   selector: 'app-nueva-carrera',
@@ -30,11 +31,13 @@ export class NuevaCarrera {
   private readonly circuitoService = inject(CircuitoService);
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
+  private readonly perfilService = inject(PerfilService);
 
   circuitos: Circuito[] = [];
   saving = false;
   message = '';
   error = '';
+  edad = 0;
 
   readonly form = new FormGroup({
     circuitoId: new FormControl<number | string | null>(null, Validators.required),
@@ -48,6 +51,18 @@ export class NuevaCarrera {
   constructor() {
     const date = this.route.snapshot.queryParamMap.get('fecha');
     if (date) this.form.patchValue({ date });
+    this.perfilService.get().subscribe({
+      next: (profile) => {
+        const birth = new Date(profile.fechaNacimiento);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const birthdayPassed =
+          today.getMonth() > birth.getMonth() ||
+          (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+        if (!birthdayPassed) age--;
+        this.edad = age;
+      },
+    });
     this.loadCircuitos();
   }
 
@@ -96,6 +111,7 @@ export class NuevaCarrera {
       fecha: value.date!,
       tiempoSegundos: (value.minutes ?? 0) * 60 + (value.seconds ?? 0),
       momentoDelDia: value.timeOfDay!,
+      edad: this.edad,
       ...(value.distanceKm != null ? { distanciaKm: value.distanceKm } : {}),
     };
     this.saving = true;

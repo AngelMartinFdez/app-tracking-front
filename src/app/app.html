@@ -13,6 +13,7 @@
   <router-outlet />
 </main>
 
+@if (!router.url.startsWith('/perfil')) {
 <nav class="feedback-shortcuts" aria-label="Ayuda y comentarios">
   <a
     routerLink="/feedback"
@@ -35,6 +36,7 @@
     </svg>
   </a>
 </nav>
+}
 
 @if (lastError) {
   <div class="api-error-banner" role="alert">
@@ -43,9 +45,11 @@
   </div>
 }
 
+@if (!router.url.startsWith('/perfil')) {
 <nav class="bottom-nav" aria-label="Navegación principal">
   <a routerLink="/inicio" routerLinkActive="active">Inicio</a>
   <a routerLink="/nueva" routerLinkActive="active">Nueva</a>
   <a routerLink="/circuitos" routerLinkActive="active">Circuitos</a>
   <a routerLink="/historial" routerLinkActive="active">Historial</a>
 </nav>
+}

@@ -1,59 +1,87 @@
-# AppTrackingFront
+# App Tracking Front
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Frontend Angular + Capacitor para registrar carreras, circuitos, perfil y feedback.
 
-## Development server
+## API
 
-To start a local development server, run:
+El frontend usa la versión v1 de la API:
 
-```bash
-ng serve
-```
+- Base de producción: `https://app-tracking-back.onrender.com/api/v1`
+- Desarrollo: `/api/v1`, resuelto mediante el proxy de Angular hacia `http://localhost:8080`
+- Salud del backend: `https://app-tracking-back.onrender.com/actuator/health`
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Endpoints principales:
 
-## Code scaffolding
+| Recurso | Endpoint |
+|---|---|
+| Carreras | `/api/v1/carreras` |
+| Circuitos | `/api/v1/circuitos` |
+| Perfil | `/api/v1/perfil` |
+| Feedback | `/api/v1/feedback` |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+No mezclar `/api/...` y `/api/v1/...`: el despliegue del backend determina qué prefijo está publicado.
 
-```bash
-ng generate component component-name
-```
+## Desarrollo
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Requisitos: Node.js compatible con Angular 22 y el CLI disponible mediante el proyecto.
 
 ```bash
-ng build
+npm install
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+La aplicación de desarrollo estará en `http://localhost:4200`.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Build web
 
 ```bash
-ng test
+npm run build
+npm test
 ```
 
-## Running end-to-end tests
+La salida de producción se genera en `dist/app-tracking-front/browser`.
 
-For end-to-end (e2e) testing, run:
+## Android / Capacitor
+
+Generar el APK de depuración:
 
 ```bash
-ng e2e
+npm run android:apk
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+También se pueden ejecutar los pasos por separado:
 
-## Additional Resources
+```bash
+npm run build
+npx cap sync android
+cd android
+gradlew.bat assembleDebug
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El APK resultante:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+El SDK de Android debe estar instalado y `android/local.properties` debe contener la ruta local:
+
+```properties
+sdk.dir=C:\\Users\\angel\\AppData\\Local\\Android\\Sdk
+```
+
+No se necesita Google Play para instalar manualmente un APK de depuración.
+
+## Configuración de producción
+
+Las URLs se mantienen en `src/environments/environment.ts`. Dentro del APK no existe el proxy de Angular, por lo que se debe usar la URL pública completa del backend.
+
+El backend desplegado debe permitir el origen de Capacitor:
+
+```text
+https://localhost
+```
+
+También puede necesitarse `http://localhost` para ciertas configuraciones o versiones antiguas de Android.
+
+Render puede asignar el puerto interno `10000` u otro. El front debe usar la URL pública HTTPS del servicio, no el puerto interno.

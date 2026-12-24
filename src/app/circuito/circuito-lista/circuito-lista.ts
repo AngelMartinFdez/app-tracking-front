@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
@@ -15,6 +16,7 @@ import { CircuitoRapidoDialog } from '../circuito-rapido-dialog';
 export class CircuitoLista {
   private readonly service = inject(CircuitoService);
   private readonly dialog = inject(MatDialog);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   circuitos: Circuito[] = [];
   loading = true;
@@ -30,10 +32,12 @@ export class CircuitoLista {
       next: (circuitos) => {
         this.circuitos = circuitos;
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
       error: () => {
         this.error = 'No se pudieron cargar los circuitos.';
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
     });
   }

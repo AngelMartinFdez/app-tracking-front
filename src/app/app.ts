@@ -12,7 +12,7 @@ import { environment } from '../environments/environment';
 })
 export class App {
   private readonly apiError = inject(ApiErrorService);
-  private readonly router = inject(Router);
+  readonly router = inject(Router);
   private readonly http = inject(HttpClient);
 
   lastError = '';
