@@ -16,16 +16,14 @@ export class CarreraService {
   getAll(filters: {
     anio?: number;
     mes?: number;
-    circuitoId?: number;
-    orden?: 'asc' | 'desc';
+    offset?: number;
+    limit?: number;
   } = {}): Observable<Carrera[]> {
     let params = new HttpParams();
     if (filters.anio !== undefined) params = params.set('anio', filters.anio);
     if (filters.mes !== undefined) params = params.set('mes', filters.mes);
-    if (filters.circuitoId !== undefined) {
-      params = params.set('circuitoId', filters.circuitoId);
-    }
-    if (filters.orden !== undefined) params = params.set('orden', filters.orden);
+    if (filters.offset !== undefined) params = params.set('offset', filters.offset);
+    if (filters.limit !== undefined) params = params.set('limit', filters.limit);
     return this.http.get<Carrera[]>(this.url, { params });
   }
 

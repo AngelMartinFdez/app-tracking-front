@@ -1,3 +1,14 @@
+@if (serverState !== 'ready') {
+  <section class="server-status" role="status">
+    @if (serverState === 'checking') {
+      <span>Despertando el servidor, puede tardar un minuto…</span>
+    } @else {
+      <span>No se pudo conectar con el servidor.</span>
+      <button type="button" (click)="checkServer()">Reintentar</button>
+    }
+  </section>
+}
+
 <main class="app-content">
   <router-outlet />
 </main>
@@ -15,7 +26,7 @@
   </a>
   <a
     routerLink="/feedback"
-    [queryParams]="{ tipo: 'SUGERENCIA', pantalla: 'inicio' }"
+    [queryParams]="{ tipo: 'SUGGESTION', pantalla: 'inicio' }"
     aria-label="Enviar una idea"
     title="Enviar una idea"
   >

@@ -7,7 +7,7 @@
 
   <form [formGroup]="form" (ngSubmit)="submit()" class="feedback-form">
     <mat-button-toggle-group formControlName="tipo" aria-label="Tipo de feedback">
-      <mat-button-toggle value="SUGERENCIA">Sugerencia</mat-button-toggle>
+      <mat-button-toggle value="SUGGESTION">Sugerencia</mat-button-toggle>
       <mat-button-toggle value="BUG">Bug</mat-button-toggle>
     </mat-button-toggle-group>
 
@@ -51,7 +51,7 @@
         <mat-label>Tipo</mat-label>
         <mat-select [formControl]="filterTipo" (selectionChange)="load()">
           <mat-option value="">Todos</mat-option>
-          <mat-option value="SUGERENCIA">Sugerencia</mat-option>
+          <mat-option value="SUGGESTION">Sugerencia</mat-option>
           <mat-option value="BUG">Bug</mat-option>
         </mat-select>
       </mat-form-field>

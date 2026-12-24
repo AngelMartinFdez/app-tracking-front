@@ -11,7 +11,7 @@ export class CircuitoService {
 
   getAll(tipo?: TipoCircuito): Observable<Circuito[]> {
     let params = new HttpParams();
-    if (tipo) params = params.set('tipo', tipo);
+    if (tipo) params = params.set('type', tipo);
     return this.http.get<Circuito[]>(this.url, { params });
   }
 

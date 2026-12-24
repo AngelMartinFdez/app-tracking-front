@@ -37,8 +37,8 @@ export class FeedbackPage {
   private readonly drafts = inject(FeedbackDraftService);
   private readonly route = inject(ActivatedRoute);
 
-  readonly estados: FeedbackEstado[] = ['NUEVO', 'EN_CURSO', 'RESUELTO', 'DESCARTADO'];
-  readonly tipos: FeedbackTipo[] = ['SUGERENCIA', 'BUG'];
+  readonly estados: FeedbackEstado[] = ['NEW', 'IN_PROGRESS', 'RESOLVED', 'DISCARDED'];
+  readonly tipos: FeedbackTipo[] = ['SUGGESTION', 'BUG'];
 
   filterTipo = new FormControl<FeedbackTipo | ''>('');
   filterEstado = new FormControl<FeedbackEstado | ''>('');
@@ -50,7 +50,7 @@ export class FeedbackPage {
   error = '';
 
   readonly form = new FormGroup({
-    tipo: new FormControl<FeedbackTipo>('SUGERENCIA', Validators.required),
+    tipo: new FormControl<FeedbackTipo>('SUGGESTION', Validators.required),
     titulo: new FormControl('', [Validators.required, Validators.maxLength(100)]),
     descripcion: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
   });
@@ -62,7 +62,7 @@ export class FeedbackPage {
   constructor() {
     const tipo = this.route.snapshot.queryParamMap.get('tipo') as FeedbackTipo | null;
     const descripcion = this.route.snapshot.queryParamMap.get('descripcion');
-    if (tipo === 'BUG' || tipo === 'SUGERENCIA') this.form.patchValue({ tipo });
+    if (tipo === 'BUG' || tipo === 'SUGGESTION') this.form.patchValue({ tipo });
     if (descripcion) this.form.patchValue({ descripcion });
     this.load();
     void this.loadDrafts();

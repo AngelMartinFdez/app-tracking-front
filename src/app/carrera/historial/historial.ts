@@ -17,7 +17,7 @@ export class Historial {
   error = '';
 
   constructor() {
-    this.carreraService.getAll({ orden: 'desc' }).subscribe({
+    this.carreraService.getAll({ limit: 100 }).subscribe({
       next: (runs) => {
         this.runs = runs;
         this.loading = false;

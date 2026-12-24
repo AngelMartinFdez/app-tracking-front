@@ -1,5 +1,5 @@
-export type FeedbackTipo = 'SUGERENCIA' | 'BUG';
-export type FeedbackEstado = 'NUEVO' | 'EN_CURSO' | 'RESUELTO' | 'DESCARTADO';
+export type FeedbackTipo = 'SUGGESTION' | 'BUG';
+export type FeedbackEstado = 'NEW' | 'IN_PROGRESS' | 'RESOLVED' | 'DISCARDED';
 
 export interface Feedback {
   id: number;

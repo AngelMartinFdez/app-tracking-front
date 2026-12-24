@@ -1,16 +1,18 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import { catchError, timeout, throwError } from 'rxjs';
 import { ApiErrorService } from './api-error.service';
 
 export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
   const apiError = inject(ApiErrorService);
   return next(request).pipe(
-    catchError((error: HttpErrorResponse) => {
-      if (!request.url.includes('/feedback')) {
+    timeout(90_000),
+    catchError((error: unknown) => {
+      const httpError = error as HttpErrorResponse;
+      if (!request.url.includes('/feedback') && !request.url.includes('/actuator/health')) {
         apiError.error.next({
-          status: error.status,
-          message: error.error?.detail ?? error.message,
+          status: httpError.status ?? 0,
+          message: httpError.error?.detail ?? httpError.message ?? 'La solicitud tardó demasiado',
           url: request.url,
         });
       }

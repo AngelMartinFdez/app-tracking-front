@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">App Tracking</string>
+    <string name="title_activity_main">App Tracking</string>
+    <string name="package_name">com.angelmartinfdez.apptracking</string>
+    <string name="custom_url_scheme">com.angelmartinfdez.apptracking</string>
+</resources>

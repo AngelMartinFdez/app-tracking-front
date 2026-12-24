@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiErrorService } from './feedback/api-error.service';
+import { environment } from '../environments/environment';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -11,12 +13,31 @@ import { ApiErrorService } from './feedback/api-error.service';
 export class App {
   private readonly apiError = inject(ApiErrorService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
 
   lastError = '';
+  serverState: 'checking' | 'ready' | 'error' = 'checking';
 
   constructor() {
     this.apiError.error.subscribe((error) => {
       this.lastError = error.message || `Error ${error.status} al contactar con la API`;
+    });
+    this.checkServer();
+  }
+
+  checkServer(): void {
+    this.serverState = 'checking';
+    const healthUrl = environment.backendUrl
+      ? `${environment.backendUrl}/actuator/health`
+      : '/actuator/health';
+
+    this.http.get<{ status?: string }>(healthUrl).subscribe({
+      next: (health) => {
+        this.serverState = health.status === 'UP' ? 'ready' : 'error';
+      },
+      error: () => {
+        this.serverState = 'error';
+      },
     });
   }
 

@@ -25,6 +25,6 @@ export class FeedbackChangelog {
   }
 
   isSolved(item: Feedback): boolean {
-    return item.estado === 'RESUELTO';
+    return item.estado === 'RESOLVED';
   }
 }

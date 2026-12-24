@@ -128,7 +128,6 @@ export class Inicio {
       .getAll({
         anio: this.month.getFullYear(),
         mes: this.month.getMonth() + 1,
-        orden: 'asc',
       })
       .subscribe({
         next: (runs) => {
