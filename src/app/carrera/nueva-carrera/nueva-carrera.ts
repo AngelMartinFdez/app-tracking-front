@@ -42,6 +42,7 @@ export class NuevaCarrera {
   readonly form = new FormGroup({
     circuitoId: new FormControl<number | string | null>(null, Validators.required),
     date: new FormControl(this.today(), Validators.required),
+    hours: new FormControl<number | null>(0, [Validators.required, Validators.min(0)]),
     minutes: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
     seconds: new FormControl<number | null>(0, [Validators.required, Validators.min(0), Validators.max(59)]),
     distanceKm: new FormControl<number | null>(null),
@@ -109,7 +110,10 @@ export class NuevaCarrera {
     const request: CrearCarreraRequest = {
       circuitoId: Number(value.circuitoId),
       fecha: value.date!,
-      tiempoSegundos: (value.minutes ?? 0) * 60 + (value.seconds ?? 0),
+      tiempoSegundos:
+        (value.hours ?? 0) * 3600 +
+        (value.minutes ?? 0) * 60 +
+        (value.seconds ?? 0),
       momentoDelDia: value.timeOfDay!,
       edad: this.edad,
       ...(value.distanceKm != null ? { distanciaKm: value.distanceKm } : {}),

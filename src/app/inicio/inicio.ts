@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { CarreraService } from '../carrera/carrera.service';
@@ -17,7 +16,7 @@ interface CalendarDay {
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule],
   templateUrl: './inicio.html',
   styleUrl: './inicio.css',
 })
@@ -25,7 +24,8 @@ export class Inicio {
   private readonly carreraService = inject(CarreraService);
   private readonly perfilService = inject(PerfilService);
   private readonly circuitoService = inject(CircuitoService);
-  private readonly router = inject(Router);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
 
   name = '';
   greeting = '';
@@ -34,6 +34,7 @@ export class Inicio {
   runs: Carrera[] = [];
   circuitos: Circuito[] = [];
   selectedKey = this.dateKey(new Date());
+  private loadRequest = 0;
 
   readonly weekLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   readonly circuitColors = ['#1976d2', '#6750a4', '#ef6c00', '#00897b', '#c62828', '#7cb342'];
@@ -45,9 +46,16 @@ export class Inicio {
       error: () => (this.name = ''),
     });
     this.circuitoService.getAll().subscribe({
-      next: (circuitos) => (this.circuitos = circuitos),
-      error: () => (this.circuitos = []),
+      next: (circuitos) => {
+        this.circuitos = circuitos;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.circuitos = [];
+        this.changeDetector.markForCheck();
+      },
     });
+    this.buildCalendar();
     this.loadMonth();
   }
 
@@ -70,6 +78,15 @@ export class Inicio {
     return this.runs;
   }
 
+  get monthCircuits(): Circuito[] {
+    const unique = new Map<number, Circuito>();
+    for (const run of this.runs) {
+      const circuito = this.circuitos.find((item) => item.id === run.circuito.id);
+      if (circuito) unique.set(circuito.id, circuito);
+    }
+    return [...unique.values()];
+  }
+
   get monthDistance(): number {
     return this.monthRuns.reduce((total, run) => total + run.distanciaKm, 0);
   }
@@ -80,15 +97,14 @@ export class Inicio {
 
   changeMonth(delta: number): void {
     this.month = new Date(this.month.getFullYear(), this.month.getMonth() + delta, 1);
+    this.selectedKey = this.dateKey(this.month);
+    this.runs = [];
+    this.buildCalendar();
     this.loadMonth();
   }
 
   selectDay(day: CalendarDay): void {
     this.selectedKey = day.key;
-  }
-
-  registerSelectedDate(): void {
-    void this.router.navigate(['/nueva'], { queryParams: { fecha: this.selectedKey } });
   }
 
   circuitsForDay(day: CalendarDay): { id: number; nombre: string; tipo: 'POPULAR' | 'PROPIO' }[] {
@@ -124,6 +140,24 @@ export class Inicio {
   }
 
   private loadMonth(): void {
+    const today = new Date();
+    const isFutureMonth =
+      this.month.getFullYear() > today.getFullYear() ||
+      (
+        this.month.getFullYear() === today.getFullYear() &&
+        this.month.getMonth() > today.getMonth()
+      );
+
+    if (isFutureMonth) {
+      ++this.loadRequest;
+      this.runs = [];
+      this.buildCalendar();
+      this.changeDetector.markForCheck();
+      return;
+    }
+
+    const request = ++this.loadRequest;
+    const monthPrefix = `${this.month.getFullYear()}-${`${this.month.getMonth() + 1}`.padStart(2, '0')}`;
     this.carreraService
       .getAll({
         anio: this.month.getFullYear(),
@@ -131,12 +165,16 @@ export class Inicio {
       })
       .subscribe({
         next: (runs) => {
-          this.runs = runs;
+          if (request !== this.loadRequest) return;
+          this.runs = runs.filter((run) => run.fecha.startsWith(monthPrefix));
           this.buildCalendar();
+          this.changeDetector.markForCheck();
         },
         error: () => {
+          if (request !== this.loadRequest) return;
           this.runs = [];
           this.buildCalendar();
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -154,7 +192,9 @@ export class Inicio {
         date,
         key,
         inMonth: date.getMonth() === month,
-        runs: this.runs.filter((run) => run.fecha === key),
+        runs: date.getFullYear() === year && date.getMonth() === month
+          ? this.runs.filter((run) => run.fecha === key)
+          : [],
       };
     });
   }

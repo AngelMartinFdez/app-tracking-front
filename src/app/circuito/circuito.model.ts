@@ -5,10 +5,12 @@ export interface Circuito {
   nombre: string;
   tipo: TipoCircuito;
   distanciaKm: number | null;
+  tieneVueltas: boolean;
 }
 
 export interface CrearCircuitoRequest {
   nombre: string;
   tipo: TipoCircuito;
   distanciaKm?: number | null;
+  tieneVueltas: boolean;
 }

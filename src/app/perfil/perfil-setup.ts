@@ -21,7 +21,7 @@ export class PerfilSetup {
   saving = false;
   error = '';
   loading = true;
-  profiles: Array<{ id?: number; nombre: string; fechaNacimiento: string }> = [];
+  profiles: Array<{ id?: number; nombre: string; fechaNacimiento: string; cantidadCarreras?: number }> = [];
   creating = false;
   readonly form = new FormGroup({
     nombre: new FormControl('', [Validators.required, Validators.maxLength(100)]),
@@ -43,7 +43,7 @@ export class PerfilSetup {
     });
   }
 
-  selectProfile(profile: { id?: number; nombre: string; fechaNacimiento: string }): void {
+  selectProfile(profile: { id?: number; nombre: string; fechaNacimiento: string; cantidadCarreras?: number }): void {
     localStorage.setItem('selectedProfile', JSON.stringify(profile));
     void this.router.navigate(['/inicio']);
   }

@@ -21,15 +21,19 @@
     <input matInput type="date" formControlName="date" />
   </mat-form-field>
 
-  <div class="time-fields">
-    <mat-form-field appearance="outline">
-      <mat-label>Minutos</mat-label>
-      <input matInput type="number" min="0" formControlName="minutes" />
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>Segundos</mat-label>
-      <input matInput type="number" min="0" max="59" formControlName="seconds" />
-    </mat-form-field>
+  <div class="time-fields" role="group" aria-label="Duración">
+    <label class="duration-field">
+      <span>Horas</span>
+      <input type="number" min="0" step="1" formControlName="hours" />
+    </label>
+    <label class="duration-field">
+      <span>Minutos</span>
+      <input type="number" min="0" step="1" formControlName="minutes" />
+    </label>
+    <label class="duration-field">
+      <span>Segundos</span>
+      <input type="number" min="0" max="59" step="1" formControlName="seconds" />
+    </label>
   </div>
 
   <mat-form-field appearance="outline">

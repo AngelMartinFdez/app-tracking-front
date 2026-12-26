@@ -12,7 +12,8 @@ export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
       if (
         !request.url.includes('/feedback') &&
         !request.url.includes('/actuator/health') &&
-        !request.url.endsWith('/perfil')
+        !request.url.endsWith('/perfil') &&
+        !request.url.endsWith('/perfiles')
       ) {
         apiError.error.next({
           status: httpError.status ?? 0,

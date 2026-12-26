@@ -5,6 +5,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { CircuitoService } from './circuito.service';
 import { TipoCircuito } from './circuito.model';
 
@@ -17,6 +18,7 @@ import { TipoCircuito } from './circuito.model';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatCheckboxModule,
   ],
   template: `
     <h2 mat-dialog-title>Crear circuito</h2>
@@ -36,6 +38,7 @@ import { TipoCircuito } from './circuito.model';
         <mat-label>Distancia (km, opcional)</mat-label>
         <input matInput type="number" step="0.1" min="0.01" formControlName="distanciaKm" />
       </mat-form-field>
+      <mat-checkbox formControlName="tieneVueltas">Tiene vueltas</mat-checkbox>
     </form>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Cancelar</button>
@@ -57,6 +60,7 @@ export class CircuitoRapidoDialog {
     nombre: new FormControl('', [Validators.required, Validators.maxLength(100)]),
     tipo: new FormControl<TipoCircuito | null>('PROPIO', Validators.required),
     distanciaKm: new FormControl<number | null>(null, Validators.min(0.01)),
+    tieneVueltas: new FormControl(false, { nonNullable: true }),
   });
 
   save(): void {
@@ -70,6 +74,7 @@ export class CircuitoRapidoDialog {
       nombre: value.nombre!,
       tipo: value.tipo!,
       distanciaKm: value.distanciaKm,
+      tieneVueltas: value.tieneVueltas,
     }).subscribe({
       next: (circuito) => this.dialogRef.close(circuito),
       error: () => (this.saving = false),

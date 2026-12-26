@@ -11,7 +11,7 @@
       @for (profile of profiles; track profile.id) {
         <button class="profile-option" type="button" (click)="selectProfile(profile)">
           <strong>{{ profile.nombre }}</strong>
-          <span>{{ profile.fechaNacimiento }}</span>
+          <span>{{ profile.cantidadCarreras ?? 0 }} {{ (profile.cantidadCarreras ?? 0) === 1 ? 'carrera' : 'carreras' }}</span>
           <b aria-hidden="true">→</b>
         </button>
       }

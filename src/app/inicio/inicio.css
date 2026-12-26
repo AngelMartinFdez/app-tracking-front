@@ -21,8 +21,8 @@
 
 .calendar-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 78px;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) 106px;
+  gap: 8px;
   align-items: start;
 }
 
@@ -30,21 +30,27 @@
   min-width: 0;
 }
 
-.route-legend {
+.calendar-side {
+  min-width: 0;
   display: grid;
+  gap: 12px;
+  padding-top: 52px;
+}
+
+.route-legend {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  justify-items: start;
-  align-content: start;
+  margin-top: 10px;
+  padding: 0 4px;
   font-size: 9px;
   color: #555;
-  padding: 52px 2px 0 4px;
 }
 
 .route-legend span {
   display: flex;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
 }
 
 .route-legend i {
@@ -61,10 +67,10 @@
 }
 
 .calendar-card {
-  border-radius: 16px;
-  background: white;
-  padding: 8px;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  border-radius: 40px;
+  background: #FCFBFA;
+  padding: 12px 10px;
+  box-shadow: rgba(0, 0, 0, .08) 0 24px 48px;
 }
 
 .calendar-header {
@@ -97,7 +103,7 @@
   position: relative;
   height: 48px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
 }
@@ -107,11 +113,12 @@
 }
 
 .day.today {
-  outline: 2px solid #6750a4;
+  outline: 2px solid #F37338;
 }
 
 .day.selected {
-  background: #ece6ff;
+  background: #141413;
+  color: #F3F0EE;
 }
 
 .markers {
@@ -130,19 +137,33 @@
 }
 
 .day-detail {
-  margin-top: 18px;
+  min-width: 0;
   min-height: 72px;
+  font-size: 11px;
 }
 
 .day-detail h2 {
-  font-size: 16px;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 11px;
 }
 
 .run {
   display: grid;
   gap: 3px;
-  padding: 10px 0;
-  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+  border-bottom: 1px solid #D1CDC7;
+}
+
+.run strong,
+.run span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.day-detail p {
+  margin: 0 0 8px;
+  color: #696969;
 }
 
 .popular-mark {
@@ -158,9 +179,9 @@
 .month-summary {
   margin: 18px 0 12px;
   padding: 14px;
-  border-radius: 14px;
-  background: white;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  border-radius: 40px;
+  background: #FCFBFA;
+  box-shadow: rgba(0, 0, 0, .08) 0 24px 48px;
 }
 
 .month-summary h2 {
@@ -191,11 +212,3 @@
   font-size: 11px;
 }
 
-.primary-register {
-  position: fixed;
-  bottom: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(calc(100% - 32px), 398px);
-  z-index: 10;
-}

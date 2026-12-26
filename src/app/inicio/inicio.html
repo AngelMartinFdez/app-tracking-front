@@ -48,33 +48,34 @@
             </button>
           }
         </div>
+
+        <div class="route-legend" aria-label="Leyenda de circuitos">
+          @for (circuito of monthCircuits; track circuito.id) {
+            <span>
+              <i [style.background]="circuitColor(circuito.id)" [class.popular]="circuito.tipo === 'POPULAR'"></i>
+              {{ circuito.nombre }}
+            </span>
+          }
+        </div>
       </div>
 
-      <aside class="route-legend" aria-label="Leyenda de circuitos">
-        @for (circuito of circuitos; track circuito.id) {
-          <span>
-            <i [style.background]="circuitColor(circuito.id)" [class.popular]="circuito.tipo === 'POPULAR'"></i>
-            {{ circuito.nombre }}
-          </span>
-        }
+      <aside class="calendar-side">
+        <section class="day-detail" aria-live="polite">
+          @if (selectedDayHasRuns) {
+            <h2>{{ selectedKey }}</h2>
+            @for (run of selectedRuns; track run.id) {
+              <article class="run">
+                <strong>{{ run.circuito.nombre }}</strong>
+                @if (run.circuito.tipo === 'POPULAR') { <span class="popular-mark">Popular</span> }
+                <span>{{ formatTime(run.tiempoSegundos) }} · {{ run.distanciaKm }} km</span>
+              </article>
+            }
+          } @else {
+            <p>Sin carreras</p>
+          }
+        </section>
       </aside>
     </div>
-  </section>
-
-  <section class="day-detail">
-    @if (selectedDayHasRuns) {
-      <h2>{{ selectedKey }}</h2>
-      @for (run of selectedRuns; track run.id) {
-        <article class="run">
-        <strong>{{ run.circuito.nombre }}</strong>
-        @if (run.circuito.tipo === 'POPULAR') { <span class="popular-mark">Popular</span> }
-        <span>{{ formatTime(run.tiempoSegundos) }} · {{ run.distanciaKm }} km · {{ pace(run) }}</span>
-        </article>
-      }
-    } @else {
-      <p>No hay carreras en esta fecha.</p>
-      <button mat-stroked-button type="button" (click)="registerSelectedDate()">Registrar carrera</button>
-    }
   </section>
 
   <section class="month-summary" aria-label="Resumen del mes">
@@ -86,7 +87,4 @@
     </div>
   </section>
 
-  <a class="primary-register" mat-flat-button color="primary" routerLink="/nueva">
-    Registrar carrera
-  </a>
 </section>
